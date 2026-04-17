@@ -1,0 +1,25 @@
+{
+  "overview": "An AI-powered online learning platform where an AI teacher guides students through courses and answers their doubts in real time. Supports free and paid plans for monetization.",
+  "features": [
+    "AI doubt-solving chatbot during lessons",
+    "Course creation by instructors with embedded video lessons",
+    "Student enrollment for free and paid courses",
+    "Stripe payment integration for subscriptions and per-course purchases",
+    "Student and instructor dashboards with progress tracking",
+    "Admin panel for instructor approval and platform management",
+    "Role-based access for students, instructors, and admins",
+    "Weekly AI query limits for free users, unlimited for paid subscribers"
+  ],
+  "category": "education",
+  "tags": [
+    "ai",
+    "education",
+    "courses",
+    "learning",
+    "subscription",
+    "stripe",
+    "chatbot",
+    "instructor"
+  ],
+  "last_updated": "2026-04-17T16:26:16.285Z"
+}

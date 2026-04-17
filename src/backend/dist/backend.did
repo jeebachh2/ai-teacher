@@ -1,0 +1,263 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type UserRole__1 = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserRole = 
+ variant {
+   admin;
+   instructor;
+   student;
+ };
+type UserProfile = 
+ record {
+   aiQueriesThisWeek: nat;
+   aiQueriesWeekStart: Timestamp;
+   bio: text;
+   createdAt: Timestamp;
+   id: UserId;
+   name: text;
+   role: UserRole;
+   subscriptionStatus: SubscriptionStatus;
+ };
+type UserId = principal;
+type UpdateLessonInput = 
+ record {
+   courseId: CourseId;
+   id: LessonId;
+   notes: text;
+   order: nat;
+   title: text;
+   videoUrl: text;
+ };
+type UpdateCourseInput = 
+ record {
+   category: text;
+   coverImage: text;
+   description: text;
+   id: CourseId;
+   isPublished: bool;
+   priceInCents: nat;
+   title: text;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type Timestamp = int;
+type SubscriptionStatus = 
+ variant {
+   active: record {expiresAt: Timestamp;};
+   expired;
+   free;
+ };
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type ShoppingItem = 
+ record {
+   currency: text;
+   priceInCents: nat;
+   productDescription: text;
+   productName: text;
+   quantity: nat;
+ };
+type PurchaseType = 
+ variant {
+   course: record {courseId: CourseId;};
+   subscription;
+ };
+type PlatformConfig = 
+ record {
+   freeAiQueriesPerWeek: nat;
+   subscriptionMonths: nat;
+   subscriptionPriceUsd: nat;
+ };
+type Payment = 
+ record {
+   amountInCents: nat;
+   completedAt: Timestamp;
+   id: nat;
+   purchaseType: PurchaseType;
+   stripeSessionId: text;
+   userId: UserId;
+ };
+type LessonId = nat;
+type Lesson = 
+ record {
+   courseId: CourseId;
+   id: LessonId;
+   notes: text;
+   order: nat;
+   title: text;
+   videoUrl: text;
+ };
+type InstructorApprovalStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+ };
+type InstructorApplicationInfo = 
+ record {
+   appliedAt: Timestamp;
+   status: InstructorApprovalStatus;
+   userId: UserId;
+ };
+type EnrollmentStatus = 
+ variant {
+   free;
+   paid: record {stripeSessionId: text;};
+ };
+type Enrollment = 
+ record {
+   completedLessons: vec LessonId;
+   courseId: CourseId;
+   enrolledAt: Timestamp;
+   status: EnrollmentStatus;
+   studentId: UserId;
+ };
+type CreateLessonInput = 
+ record {
+   courseId: CourseId;
+   notes: text;
+   order: nat;
+   title: text;
+   videoUrl: text;
+ };
+type CreateCourseInput = 
+ record {
+   category: text;
+   coverImage: text;
+   description: text;
+   priceInCents: nat;
+   title: text;
+ };
+type CourseId = nat;
+type Course = 
+ record {
+   category: text;
+   coverImage: text;
+   createdAt: Timestamp;
+   description: text;
+   id: CourseId;
+   instructorId: UserId;
+   isFeatured: bool;
+   isPublished: bool;
+   priceInCents: nat;
+   title: text;
+   updatedAt: Timestamp;
+ };
+type ChatRole = 
+ variant {
+   assistant;
+   user;
+ };
+type ChatMessage = 
+ record {
+   content: text;
+   courseId: CourseId;
+   id: nat;
+   role: ChatRole;
+   studentId: UserId;
+   timestamp: Timestamp;
+ };
+type AskQuestionResult = 
+ variant {
+   error: text;
+   limitReached: record {
+                   limit: nat;
+                   queriesUsed: nat;
+                 };
+   ok: record {
+         answer: text;
+         messageId: nat;
+       };
+ };
+type AskQuestionInput = 
+ record {
+   courseId: CourseId;
+   question: text;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  activateSubscription: (months: nat) -> ();
+  applyForInstructor: () -> ();
+  approveInstructor: (userId: UserId) -> ();
+  askQuestion: (input: AskQuestionInput) -> (AskQuestionResult);
+  assignCallerUserRole: (user: principal, role: UserRole__1) -> ();
+  completeSubscriptionPurchase: (sessionId: text) -> ();
+  confirmPaidEnrollment: (courseId: CourseId, stripeSessionId: text) -> ();
+  createCheckoutSession: (items: vec ShoppingItem, successUrl: text,
+   cancelUrl: text) -> (text);
+  createCourse: (input: CreateCourseInput) -> (CourseId);
+  createCourseCheckout: (courseId: CourseId, successUrl: text, cancelUrl:
+   text) -> (text);
+  createLesson: (input: CreateLessonInput) -> (LessonId);
+  createSubscriptionCheckout: (successUrl: text, cancelUrl: text) -> (text);
+  deleteCourse: (courseId: CourseId) -> ();
+  deleteLesson: (lessonId: LessonId) -> ();
+  enrollFree: (courseId: CourseId) -> ();
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole__1) query;
+  getChatHistory: (courseId: CourseId) -> (vec ChatMessage) query;
+  getCourse: (courseId: CourseId) -> (opt Course) query;
+  getEnrollment: (courseId: CourseId) -> (opt Enrollment) query;
+  getMyPayments: () -> (vec Payment) query;
+  getPendingInstructorApplications: () ->
+   (vec InstructorApplicationInfo) query;
+  getPlatformConfig: () -> (PlatformConfig) query;
+  getPlatformMetrics: () ->
+   (record {
+      totalCourses: nat;
+      totalRevenueCents: nat;
+      totalStudents: nat;
+    }) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  getUserProfile: (userId: UserId) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  isStripeConfigured: () -> (bool) query;
+  listCourseLessons: (courseId: CourseId) -> (vec Lesson) query;
+  listFeaturedCourses: () -> (vec Course) query;
+  listInstructorCourses: () -> (vec Course) query;
+  listMyEnrollments: () -> (vec Enrollment) query;
+  listPublishedCourses: () -> (vec Course) query;
+  markLessonComplete: (courseId: CourseId, lessonId: LessonId) -> ();
+  rejectInstructor: (userId: UserId) -> ();
+  saveCallerUserProfile: (name: text, bio: text) -> ();
+  setCourseFeatured: (courseId: CourseId, featured: bool) -> ();
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateCourse: (input: UpdateCourseInput) -> ();
+  updateLesson: (input: UpdateLessonInput) -> ();
+  updatePlatformConfig: (config: PlatformConfig) -> ();
+}
